@@ -2,26 +2,32 @@
 // highlighting, and each joint posed at its value (rotation about / slide along its axis).
 import * as THREE from "three"
 import { cssColor, FatLines, type Viewer } from "dimos-react/three"
+import { onTheme, type ThemeInfo } from "dimos-react"
 import { type Joint, type Model, neighborsOf, tree, type Visual } from "../model.ts"
 
 const TOKENS = {
-    x: "--axis-x",
-    y: "--axis-y",
-    z: "--axis-z",
-    fg: "--fg",
-    card: "--card",
-    bg: "--bg",
-    muted: "--muted-fg",
-    line: "--muted-fg",
-    hover: "--info",
-    neighbor: "--warn",
+    x: "--dimos-desktop--robot--axis-x",
+    y: "--dimos-desktop--robot--axis-y",
+    z: "--dimos-desktop--robot--axis-z",
+    fg: "--dimos-desktop--primary--fg--normal",
+    card: "--dimos-desktop--overlay--card",
+    bg: "--dimos-desktop--primary--bg--page",
+    muted: "--dimos-desktop--primary--fg--muted",
+    line: "--dimos-desktop--primary--fg--muted",
+    hover: "--dimos-desktop--primary--fg--info",
+    neighbor: "--dimos-desktop--primary--fg--warn",
 }
-// Theme-dependent scene colors ("#rrggbb"), re-read from the theme's tokens on every skin change.
+// Theme-dependent scene colors ("#rrggbb"): the page's CSS variables at first, then onTheme's worked-out values.
 const palette: Record<string, string> = {}
-function readPalette() {
+let darkTheme = true
+function readPalette(theme?: ThemeInfo) {
     for (const [name, token] of Object.entries(TOKENS)) {
-        palette[name] = `#${cssColor(`var(${token})`).getHexString()}`
+        const value = theme?.values[token]
+        const rgba = value?.kind === "color" ? value.rgba : undefined
+        const color = rgba ? new THREE.Color().setRGB(rgba[0], rgba[1], rgba[2], THREE.SRGBColorSpace) : cssColor(`var(${token})`)
+        palette[name] = `#${color.getHexString()}`
     }
+    darkTheme = theme ? theme.dark : document.documentElement.hasAttribute("data-dr-dark")
 }
 
 /** "#rrggbb" + alpha → "rgba(...)" for canvas fills */
@@ -30,19 +36,13 @@ function withAlpha(hex: string, alpha: number): string {
     return `rgba(${value >> 16}, ${(value >> 8) & 255}, ${value & 255}, ${alpha})`
 }
 
-/** Calls `callback` on every skin change (dimos-react's DimThemeProvider); returns an unsubscribe. */
-function onThemeChange(callback: () => void): () => void {
-    globalThis.addEventListener("dimos-react-theme", callback)
-    return () => globalThis.removeEventListener("dimos-react-theme", callback)
-}
-
 type LabelState = "selected" | "neighbor" | "dim" | "default"
 
 // A text label as an in-scene sprite, so 3D geometry (the arrows) occludes it.
 function makeLabelSprite(text: string) {
     const canvas = document.createElement("canvas")
     const context = canvas.getContext("2d")!
-    const font = '32px "IBM Plex Mono", ui-monospace, monospace'
+    const font = '32px "IBM Plex Mono", ui-monospace, monospace' // theme-ok: every theme's labels keep today's IBM Plex Mono, since the themes' own mono fonts (Inter, DM Mono, Share Tech Mono) would change the labels' look
     context.font = font
     const padding = 14
     const width = Math.ceil(context.measureText(text).width) + padding * 2
@@ -74,7 +74,7 @@ function makeLabelSprite(text: string) {
             draw(withAlpha(palette.card, 0.7), palette.fg)
         }
         // dimmed labels stay readable on paper (Research), where 20% ink on white all but disappears
-        material.opacity = state === "dim" ? (document.documentElement.hasAttribute("data-dr-dark") ? 0.2 : 0.5) : 1
+        material.opacity = state === "dim" ? (darkTheme ? 0.2 : 0.5) : 1
         texture.needsUpdate = true
     }
     setState("default")
@@ -337,9 +337,9 @@ export function buildFrames(viewer: Viewer, model: Model) {
         refreshLines()
     }
 
-    // light/dark flip: re-read tokens, recolor axis bases + lines, restyle every frame (labels redraw)
-    const stopThemeListener = onThemeChange(() => {
-        readPalette()
+    // theme change: re-read the colors, recolor axis bases + lines, restyle every frame (labels redraw)
+    const stopThemeListener = onTheme((theme) => {
+        readPalette(theme)
         for (const frame of framesByLink.values()) {
             for (const material of frame.markerMaterials) {
                 if (material.userData.axis) {

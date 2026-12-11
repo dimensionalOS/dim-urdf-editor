@@ -94,7 +94,7 @@ function OriginRows({ joint, act }: { joint?: Joint; act: Act }) {
             </Row>
             {AXES.map((axis, i) => (
                 <Row gap={6} key={axis}>
-                    <Text mono style={{ width: 14, color: `var(--axis-${axis})` }}>
+                    <Text mono style={{ width: 14, color: `var(--dimos-desktop--robot--axis-${axis})` }}>
                         {axis}
                     </Text>
                     <NumberInput
