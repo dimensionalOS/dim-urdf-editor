@@ -14,6 +14,10 @@ export default defineConfig({
     base: "./",
     // dimos-react's source is fetched at build (tools/esm_fetch.ts)
     plugins: [esmFetch(dimosReact), react()],
-    build: { chunkSizeWarningLimit: 1500 }, // three.js is most of it
+    build: {
+        chunkSizeWarningLimit: 1500, // three.js is most of it
+        // theme-test.html: every themed view with sample data, for theme screenshots (docs/theme-inventory.md)
+        rollupOptions: { input: { main: "index.html", themeTest: "theme-test.html" } },
+    },
     server: { proxy: { "/api": { target: "http://127.0.0.1:8787", ws: true } } },
 })
