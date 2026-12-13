@@ -1,8 +1,22 @@
 title: URDF Editor
-spec-version: v1.9 # the dimos.yaml spec version this file follows
+spec-version: v1.10 # the dimos.yaml spec version this file follows
 theme: 2 # reads only the --dimos-desktop--… theme variables, so Desktop serves /theme.css without the old short-name aliases
 version: "0.4.0" # this app's own version (its latest release tag)
 uses:
+    "@css":
+        - --dim-inset-bottom
+        - --dimos-desktop--icon--primary
+        - --dimos-desktop--icon--secondary
+        - --dimos-desktop--mode--dark
+        - --dimos-desktop--overlay--card
+        - --dimos-desktop--primary--bg--page
+        - --dimos-desktop--primary--fg--info
+        - --dimos-desktop--primary--fg--muted
+        - --dimos-desktop--primary--fg--normal
+        - --dimos-desktop--primary--fg--warn
+        - --dimos-desktop--robot--axis-x
+        - --dimos-desktop--robot--axis-y
+        - --dimos-desktop--robot--axis-z
     "@desktop-gateway":
         env:
             # what this server reads of DIMOS_APP (backend/main.ts); `app check` says when Desktop doesn't set one,
