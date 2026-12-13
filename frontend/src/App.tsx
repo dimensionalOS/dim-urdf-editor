@@ -26,6 +26,7 @@ import {
     Tree,
     useBackendEvents,
     useBackendState,
+    useInDesktopShell,
 } from "dimos-react"
 import { KeyboardFly, Scene3D, type Viewer } from "dimos-react/three"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
@@ -215,6 +216,7 @@ function JointFields({ joint, act }: { joint: Joint; act: Act }) {
 }
 
 export function App() {
+    const framed = useInDesktopShell()
     const [model, { refresh: refreshModel, error: modelError }] = useBackendState(
         "model",
         {
@@ -409,7 +411,7 @@ export function App() {
 
     const topBar = (
         <TopBar
-            title={globalThis.top === globalThis.self ? "URDF Editor" : undefined}
+            title={!framed ? "URDF Editor" : undefined}
             left={
                 <Row gap={8}>
                     <Button
