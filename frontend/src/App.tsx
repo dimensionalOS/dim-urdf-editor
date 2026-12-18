@@ -126,6 +126,13 @@ function OriginRows({ joint, act }: { joint?: Joint; act: Act }) {
     )
 }
 
+const jointFieldStyle = {
+    display: "grid",
+    gridTemplateColumns: "40px 1fr",
+    alignItems: "center",
+    columnGap: 8,
+} as const
+
 function JointFields({ joint, act }: { joint: Joint; act: Act }) {
     const base = `api/joints/${encodeURIComponent(joint.name)}`
     const properties = (body: unknown) => act("POST", `${base}/properties`, body)
@@ -135,13 +142,13 @@ function JointFields({ joint, act }: { joint: Joint; act: Act }) {
     return (
         <Column gap={8}>
             <Heading level={3}>Joint</Heading>
-            <Field label="name" inline>
+            <Field label="name" style={jointFieldStyle}>
                 <NameField
                     value={joint.name}
                     onCommit={(name) => properties({ name })}
                 />
             </Field>
-            <Field label="type" inline>
+            <Field label="type" style={jointFieldStyle}>
                 <Select
                     size="sm"
                     value={joint.type}
@@ -150,7 +157,7 @@ function JointFields({ joint, act }: { joint: Joint; act: Act }) {
                 />
             </Field>
             {joint.type !== "fixed" && (
-                <Field label="axis" inline>
+                <Field label="axis" style={jointFieldStyle}>
                     <Row gap={4}>
                         {AXES.map((axis, i) => (
                             <NumberInput
@@ -169,7 +176,7 @@ function JointFields({ joint, act }: { joint: Joint; act: Act }) {
                 </Field>
             )}
             {(joint.type === "revolute" || joint.type === "prismatic") && (
-                <Field label="limits" inline>
+                <Field label="limits" style={jointFieldStyle}>
                     <Row gap={4}>
                         <NumberInput
                             size="sm"
@@ -189,7 +196,7 @@ function JointFields({ joint, act }: { joint: Joint; act: Act }) {
                 </Field>
             )}
             {MOVABLE.has(joint.type) && (
-                <Field label="value" inline>
+                <Field label="value" style={jointFieldStyle}>
                     <Row gap={6}>
                         <Slider
                             min={lower}
